@@ -1,6 +1,17 @@
 {
-  const sheet = document.getElementById('sheet'), tabs = [...document.querySelectorAll('.tabs button')];
-  for (const b of tabs) b.addEventListener('click', () => { sheet.dataset.v = b.dataset.v; for (const x of tabs) x.setAttribute('aria-pressed', x === b); });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Home: load the 3D book once the page is readable; the poster stays if it can't run.
+  const canvas = document.getElementById('book');
+  if (canvas) {
+    const go = () => import('./book.js').then(m => m.start(canvas, document.getElementById('stage'), { still: calm })).then(() => canvas.parentElement.classList.add('ready')).catch(e => console.warn('3D view unavailable', e));
+    document.readyState === 'complete' ? go() : addEventListener('load', go);
+  }
+  // Shelf: the book under the pointer or focus turns to face you.
+  const shelf = document.getElementById('shelf');
+  if (shelf) for (const li of shelf.children) for (const ev of ['pointerenter', 'focusin']) li.addEventListener(ev, () => { for (const x of shelf.children) x.classList.toggle('on', x === li); });
+  // Header books and the pop-up spread lean toward the pointer.
+  const tilt = [...document.querySelectorAll('.b3in,.popin')];
+  if (tilt.length && !calm) addEventListener('pointermove', e => { for (const t of tilt) { t.style.setProperty('--mx', (e.clientX / innerWidth * 2 - 1).toFixed(3)); t.style.setProperty('--my', (e.clientY / innerHeight * 2 - 1).toFixed(3)); } }, { passive: true });
 
   const f = document.getElementById('brief');
   if (f) {

@@ -1,6 +1,6 @@
 # Rida Content Marketing website
 
-A fast static site: 17 indexable pages plus a 404, no cookies, no trackers, no dependencies.
+A fast static site: 17 indexable pages plus a 404, no cookies, no trackers. The only library is three.js (MIT), bundled in.
 
 | Path | What it holds |
 | --- | --- |
@@ -9,6 +9,7 @@ A fast static site: 17 indexable pages plus a 404, no cookies, no trackers, no d
 | `src/services.mjs`, `src/guides.mjs` | Service pages, guides and FAQs |
 | `src/build.mjs` | Page templates, home/about/contact copy, SEO tags and structured data |
 | `src/static/` | Styles, script, fonts and icons |
+| `src/three/book.js` | The 3D book on the home page; `scripts/bundle.sh` turns it into `src/static/book.js` |
 | `brand/` | Logo files (SVG, and PNG in `brand/png/`) |
 
 Rebuild after any change:
@@ -25,4 +26,4 @@ Rebuild after any change:
 
 ## Brand colors
 
-Plum `#35132f`, rose `#f6c7cf`, blue pencil `#2540d8`, blush `#fdeef0`. Type: Newsreader and Hanken Grotesk (SIL Open Font License).
+Night `#1a0c1b`, blue pencil `#2540d8`, rose `#ffc9d2`, mist `#f4f3f7`; logo plum `#35132f`. Type: Newsreader and Hanken Grotesk (SIL Open Font License).
