@@ -9,6 +9,17 @@
   // Shelf: the book under the pointer or focus turns to face you.
   const shelf = document.getElementById('shelf');
   if (shelf) for (const li of shelf.children) for (const ev of ['pointerenter', 'focusin']) li.addEventListener(ev, () => { for (const x of shelf.children) x.classList.toggle('on', x === li); });
+  // Blog: covers fan out in 3D; arrows, swipe, keyboard focus or a click bring one to the front.
+  for (const box of document.querySelectorAll('.flow')) {
+    const cards = [...box.querySelectorAll('li')], [prev, next] = box.querySelectorAll('button'); let at = cards.findIndex(c => c.classList.contains('on')), down = null, moved = false;
+    const show = n => { at = Math.max(0, Math.min(cards.length - 1, n)); cards.forEach((c, i) => { c.style.setProperty('--o', i - at); c.classList.toggle('on', i === at); }); prev.disabled = !at; next.disabled = at === cards.length - 1; };
+    prev.addEventListener('click', () => show(at - 1)); next.addEventListener('click', () => show(at + 1));
+    box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { show(at + d); if (box.querySelector('ul').contains(e.target)) cards[at].firstElementChild.focus({ preventScroll: true }); e.preventDefault(); } });
+    cards.forEach((c, i) => { c.addEventListener('click', e => { if (moved || i !== at) { e.preventDefault(); if (!moved) show(i); } }); c.addEventListener('focusin', () => { if (c.firstElementChild.matches(':focus-visible')) show(i); }); });
+    box.addEventListener('pointerdown', e => { down = e.clientX; moved = false; });
+    addEventListener('pointermove', e => { if (down === null || !e.buttons) return; const d = e.clientX - down; if (Math.abs(d) > 70) { show(at - Math.sign(d)); down = e.clientX; moved = true; } });
+    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { down = null; });
+  }
   // Header books and the pop-up spread lean toward the pointer.
   const tilt = [...document.querySelectorAll('.b3in,.popin')];
   if (tilt.length && !calm) addEventListener('pointermove', e => { for (const t of tilt) { t.style.setProperty('--mx', (e.clientX / innerWidth * 2 - 1).toFixed(3)); t.style.setProperty('--my', (e.clientY / innerHeight * 2 - 1).toFixed(3)); } }, { passive: true });

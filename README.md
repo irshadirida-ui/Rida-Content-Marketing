@@ -1,12 +1,12 @@
 # Rida Content Marketing website
 
-A fast static site: 17 indexable pages plus a 404, no cookies, no trackers. The only library is three.js (MIT), bundled in.
+A fast static site: 21 indexable pages plus a 404, no cookies, no trackers. The only library is three.js (MIT), bundled in.
 
 | Path | What it holds |
 | --- | --- |
 | `docs/` | The finished site. Publish this folder. Don't edit it by hand. |
 | `site.config.json` | Business name, web address, contact email, form endpoint, social links |
-| `src/services.mjs`, `src/guides.mjs` | Service pages, guides and FAQs |
+| `src/services.mjs`, `src/posts.mjs`, `src/guides.mjs` | Service pages, blog articles, covers and FAQs |
 | `src/build.mjs` | Page templates, home/about/contact copy, SEO tags and structured data |
 | `src/static/` | Styles, script, fonts and icons |
 | `src/three/book.js` | The 3D book on the home page; `scripts/bundle.sh` turns it into `src/static/book.js` |

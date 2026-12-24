@@ -1,7 +1,9 @@
 // Builds the site into docs/. Run: node src/build.mjs   (no dependencies)
 import fs from 'node:fs';
 import { services } from './services.mjs';
-import { guides, faqs } from './guides.mjs';
+import { guides as older, faqs } from './guides.mjs';
+import { posts, covers } from './posts.mjs';
+const guides = [posts[0], older[0], posts[1], older[1], posts[2], older[2], posts[3], older[3]];
 const C = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
 const OUT = process.env.OUT || 'docs', U = C.siteUrl.replace(/\/$/, '');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -21,7 +23,7 @@ const faqLD = (list, f) => ({ '@type': 'FAQPage', '@id': url(f) + '#faq', mainEn
 const faqHTML = (list, tag = 'h3') => `<div class="faq">${list.map(([q, a]) => `<div><${tag}>${q}</${tag}><p>${a}</p></div>`).join('')}</div>`;
 const ul = l => `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const nice = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-const nav = [['services.html', 'Services'], ['guides.html', 'Guides'], ['about.html', 'About'], ['faq.html', 'FAQ']];
+const nav = [['services.html', 'Services'], ['blog.html', 'Blog'], ['about.html', 'About'], ['faq.html', 'FAQ']];
 const cta = (h = 'Tell us where your book is now', p = 'A rough idea is as welcome as a finished manuscript. Share the stage you’re at, and we’ll recommend a sensible next step.') =>
   `<section class="band cta"><div class="in"><h2>${h}</h2><div><p>${p}</p><a class="btn" href="contact.html">Discuss your book</a></div></div></section>`;
 
@@ -30,6 +32,8 @@ const LINES = ['A clear plan before you spend on production.', 'Your story, draf
 services.forEach((s, i) => { s.line = LINES[i]; s.i = i; });
 // A CSS 3D book for page headers
 const book3d = (title, i) => `<div class="b3" aria-hidden="true" style="--c:${TONE[i][0]};--t:${TONE[i][1]}"><div class="b3in"><div class="f">${'<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M14 8H56a28 28 0 0 1 0 56H34V92H14ZM34 26V46H55a10 10 0 0 0 0-20Z"/><path d="M40 69H70L79.2 75.5 87 92 69.5 89.5Z"/></svg>'}<b>${title}</b></div><div class="s"></div><div class="e"></div><div class="tp"></div><div class="k"></div></div></div>`;
+// The 3D cover carousel. Order and position are set by --o, the distance from the front cover.
+const flow = `<div class="flow" role="group" aria-roledescription="carousel" aria-label="Blog articles"><ul>${guides.map((g, i) => { const [cat, c, t, art] = covers[g.slug]; return `<li style="--o:${i - 3};--c:${c};--t:${t}"${i === 3 ? ' class="on"' : ''}><a href="${g.slug}.html" draggable="false">${art}<small>${cat}</small><b>${g.title}</b><i>Read article</i></a></li>`; }).join('')}</ul><div class="turn"><button type="button" data-d="-1" aria-label="Previous article"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Next article"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
 const made = [];
 function page({ f, title, desc, body, crumbs = [], ld = [], type = 'website', noindex, art }) {
   const full = title.includes(C.name) ? title : `${title} | Rida`, trail = [['index.html', 'Home'], ...crumbs];
@@ -57,7 +61,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<meta name="robots" cont
 <main id="main">${(art ? body.replace(/<div class="in"><!--crumbs-->([\s\S]*?)<\/div>(?=<\/(section|header)>)/, (m, a) => `<div class="in with"><div><!--crumbs-->${a}</div>${art}</div>`) : body).replace('<!--crumbs-->', `<nav class="crumbs" aria-label="Breadcrumb"><ol>${trail.map(([h, n], i) => i === trail.length - 1 ? `<li aria-current="page">${n}</li>` : `<li><a href="${h}">${n}</a></li>`).join('')}</ol></nav>`)}</main>
 <footer class="band foot"><div class="in"><div><img src="img/logo-reversed.svg" alt="${C.name}" width="190" height="65"><p>Editing, ghostwriting, formatting and marketing for authors, publishers and personal brands.</p>${C.contactEmail ? `<p><a href="mailto:${C.contactEmail}">${C.contactEmail}</a></p>` : ''}</div>
 <nav aria-label="Services"><h2>Services</h2>${services.map(s => `<a href="${s.slug}.html">${s.short}</a>`).join('')}</nav>
-<nav aria-label="Guides"><h2>Guides</h2>${guides.map(g => `<a href="${g.slug}.html">${g.short}</a>`).join('')}</nav>
+<nav aria-label="Blog"><h2>Blog</h2>${guides.map(g => `<a href="${g.slug}.html">${g.short}</a>`).join('')}</nav>
 <nav aria-label="Company"><h2>Studio</h2><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav>
 <small>© ${C.updated.slice(0, 4)} ${C.name}</small></div></footer>
 <script src="site.js" defer></script></body></html>\n`);
@@ -79,10 +83,10 @@ body: `<div class="stage" id="stage"><div class="view"><img src="img/book-poster
 ${stages.map(([h, p, l]) => `<section><h2>${h}</h2><p class="lead">${p}</p><p class="chips">${l.map(s => `<a href="${s}.html">${S[s].short}</a>`).join('')}</p></section>`).join('')}</div></div>
 <section class="band"><div class="in"><div class="intro"><h2>Seven services, one shelf</h2><p>Take the one your book needs, or let us manage the whole set.</p></div>
 <ul class="shelf" id="shelf">${services.map((s, i) => `<li${i === 2 ? ' class="on"' : ''} style="--c:${TONE[i][0]};--t:${TONE[i][1]};--h:${TALL[i]}px"><a href="${s.slug}.html"><span class="bk"><span class="sp"><b>${s.short}</b></span><span class="cv"><strong>${s.short}</strong><span>${s.line}</span><i>View service</i></span></span></a></li>`).join('')}</ul></div></section>
-<section class="band dark"><div class="in"><div class="intro"><h2>What you can expect from us</h2><p>Many authors who need this help are publishing for the first time. You should always know what is happening to your book, and why.</p></div>
+<section class="band mist"><div class="in"><div class="intro"><h2>What you can expect from us</h2><p>Many authors who need this help are publishing for the first time. You should always know what is happening to your book, and why.</p></div>
 <dl class="terms"><div><dt>Your voice stays yours</dt><dd>We strengthen how you write instead of replacing it, and flag any change that affects your meaning.</dd></div><div><dt>You hear the truth early</dt><dd>If a book is too short, unfocused or not ready, we say so, explain why and suggest a repair.</dd></div><div><dt>Sensitive stories get care</dt><dd>Trauma, faith and family need respect on the page, and attention to privacy and legal risk.</dd></div><div><dt>No empty promises</dt><dd>We commit to the work and the plan. We don’t sell bestseller status or customer reviews.</dd></div></dl></div></section>
 <section class="band"><div class="in"><div class="intro"><h2>How a project runs</h2><p>Clear steps, with your approval at each one.</p></div><ol class="path wide"><li><b>You tell us about the book</b><span>Genre, length, stage and what you want it to do.</span></li><li><b>We read a sample</b><span>It shows what the pages need, and what they don’t.</span></li><li><b>You get a written scope</b><span>Services, deliverables, review points and price.</span></li><li><b>Work arrives in stages</b><span>You review, answer one set of questions and approve.</span></li><li><b>You leave with files</b><span>Ready to publish, with notes on what comes next.</span></li></ol></div></section>
-<section class="band mist"><div class="in"><div class="intro"><h2>Free guides for authors</h2><p>Straight answers before you spend anything.</p></div><div class="glist">${guides.map(g => `<a href="${g.slug}.html"><h3>${g.title}</h3><p>${g.desc}</p></a>`).join('')}</div></div></section>
+<section class="band dark blog"><div class="in"><div class="intro"><h2>From the blog</h2><p>Straight answers for authors, before you spend anything. <a class="more" href="blog.html">See all articles</a></p></div></div>${flow}</section>
 <section class="band"><div class="in split"><div><h2>Questions authors ask first</h2><p><a class="more" href="faq.html">Read the full FAQ</a></p></div>${faqHTML(homeFaq)}</div></section>${cta()}` });
 
 // Services
@@ -100,12 +104,13 @@ for (const s of services) { const f = s.slug + '.html';
 <section class="band line"><div class="in split"><div><h2>${s.short}: common questions</h2><p>Often booked with ${s.rel.map(r => `<a href="${r}.html">${S[r].short.toLowerCase()}</a>`).join(' and ')}.</p></div>${faqHTML(s.faq)}</div></section>${cta()}` }); }
 
 // Guides
-const gc = ['guides.html', 'Guides'];
-page({ f: 'guides.html', art: book3d('Guides', 5), title: 'Guides for Authors: Editing, Publishing, SEO', desc: 'Free, practical guides for authors on types of editing, picture-book length, KDP vs. IngramSpark, and author SEO, AEO and AI search.', crumbs: [gc],
-body: `<section class="band dark head"><div class="in"><!--crumbs--><h1>Guides for authors</h1><p class="lead">Short, practical answers to the questions that decide how much time and money a book costs. Every guide opens with the answer.</p></div></section><section class="band"><div class="in rows">${guides.map(g => `<article><h2><a href="${g.slug}.html">${g.title}</a></h2><p>${g.answer}</p></article>`).join('')}</div></section>${cta()}` });
+const gc = ['blog.html', 'Blog'];
+page({ f: 'blog.html', title: 'Blog: Writing, Editing and Publishing Advice', desc: 'Practical articles for authors on editing, ghostwriting, memoir, picture books, KDP and IngramSpark, blurbs, book launches and author SEO.', crumbs: [gc],
+ld: [{ '@type': 'Blog', '@id': url('blog.html') + '#blog', name: C.name + ' blog', publisher: ref, blogPost: guides.map(g => ({ '@type': 'BlogPosting', headline: g.h1, url: url(g.slug + '.html'), datePublished: C.updated })) }],
+body: `<section class="band dark head blog"><div class="in"><!--crumbs--><h1>The author’s blog</h1><p class="lead">Practical answers to the questions that decide how much time and money a book costs. Every article opens with the answer.</p></div>${flow}</section><section class="band"><div class="in"><h2>All articles</h2><div class="rows posts">${guides.map(g => `<article><h3><a href="${g.slug}.html">${g.title}</a></h3><p>${g.desc}</p><p class="cat">${covers[g.slug][0]}</p></article>`).join('')}</div></div></section>${cta()}` });
 for (const g of guides) { const f = g.slug + '.html';
-  page({ f, art: book3d(g.short, S[g.related].i), title: g.title, desc: g.desc, crumbs: [gc, [f, g.short]], type: 'article', ld: [{ '@type': 'Article', headline: g.h1, description: g.desc, author: ref, publisher: ref, datePublished: C.updated, dateModified: C.updated, mainEntityOfPage: { '@id': url(f) + '#webpage' }, image: U + '/img/og.png', inLanguage: 'en-US' }],
-  body: `<article><header class="band dark head"><div class="in"><!--crumbs--><h1>${g.h1}</h1><p class="lead">${g.answer}</p><p class="by">By ${C.name}. Updated <time datetime="${C.updated}">${nice(C.updated)}</time>.</p></div></header><div class="band"><div class="in prose">${g.body}</div></div></article>${cta('Want a second opinion on your book?', `See how we approach <a href="${g.related}.html">${S[g.related].short.toLowerCase()}</a>, or tell us about your project.`)}` }); }
+  page({ f, art: `<div class="cover3" aria-hidden="true" style="--c:${covers[g.slug][1]};--t:${covers[g.slug][2]}"><div class="b3in"><div class="pg">${covers[g.slug][3]}<small>${covers[g.slug][0]}</small><b>${g.short}</b></div></div></div>`, title: g.title, desc: g.desc, crumbs: [gc, [f, g.short]], type: 'article', ld: [{ '@type': 'BlogPosting', headline: g.h1, description: g.desc, author: ref, publisher: ref, datePublished: C.updated, dateModified: C.updated, mainEntityOfPage: { '@id': url(f) + '#webpage' }, image: U + '/img/og.png', inLanguage: 'en-US' }],
+  body: `<article><header class="band dark head"><div class="in"><!--crumbs--><h1>${g.h1}</h1><p class="lead">${g.answer}</p><p class="by">By ${C.name}. Updated <time datetime="${C.updated}">${nice(C.updated)}</time>.</p></div></header><div class="band"><div class="in prose">${g.body}</div></div></article><section class="band mist"><div class="in"><h2>Keep reading</h2><div class="glist">${[1, 2].map(k => guides[(guides.indexOf(g) + k) % guides.length]).map(n => `<a href="${n.slug}.html"><h3>${n.title}</h3><p>${n.desc}</p></a>`).join('')}</div></div></section>${cta('Want a second opinion on your book?', `See how we approach <a href="${g.related}.html">${S[g.related].short.toLowerCase()}</a>, or tell us about your project.`)}` }); }
 
 // About, FAQ, contact, privacy, 404
 page({ f: 'about.html', art: book3d('Our studio', 0 + 1), title: 'About Our Book Editing and Marketing Studio', desc: 'Rida Content Marketing is an editorial and book marketing studio for authors, publishers and personal brands. See how we work and what we believe.', crumbs: [['about.html', 'About']],
@@ -133,7 +138,7 @@ page({ f: '404.html', title: 'Page Not Found', desc: 'This page could not be fou
 fs.writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${made.map(([f]) => `<url><loc>${url(f)}</loc><lastmod>${C.updated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(`${OUT}/robots.txt`, `# Search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\nSitemap: ${U}/sitemap.xml\n`);
 const L = (a, d) => a.map(x => `- [${x.h1}](${url(x.slug + '.html')}): ${plain(x[d])}`).join('\n');
-fs.writeFileSync(`${OUT}/llms.txt`, `# ${C.name}\n\n> ${ORG.description}\n\n## Services\n\n${L(services, 'answer')}\n\n## Guides\n\n${L(guides, 'answer')}\n\n## About\n\n- [About](${url('about.html')})\n- [FAQ](${url('faq.html')})\n- [Contact](${url('contact.html')})\n`);
+fs.writeFileSync(`${OUT}/llms.txt`, `# ${C.name}\n\n> ${ORG.description}\n\n## Services\n\n${L(services, 'answer')}\n\n## Blog\n\n${L(guides, 'answer')}\n\n## About\n\n- [About](${url('about.html')})\n- [FAQ](${url('faq.html')})\n- [Contact](${url('contact.html')})\n`);
 fs.writeFileSync(`${OUT}/site.webmanifest`, JSON.stringify({ name: C.name, short_name: 'Rida', start_url: './', display: 'browser', background_color: '#ffffff', theme_color: '#1a0c1b', icons: [192, 512].map(n => ({ src: `img/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) }));
 fs.writeFileSync(`${OUT}/.nojekyll`, '');
 for (const [f, t, d] of made) if (t.length > 62 || d.length > 160 || d.length < 90) console.warn(`length: ${f} title ${t.length}, description ${d.length}`);
