@@ -20,10 +20,8 @@ Rebuild after any change:
 1. Set `contactEmail` or `formEndpoint` (for example a Formspree address) in `site.config.json`. Until then the contact form prepares a brief but cannot send it.
 2. Set `siteUrl` to the final domain. Canonical links, the sitemap and structured data use it.
 3. Add profile links to `socialProfiles`.
-4. Rebuild, then publish. On GitHub: Settings > Pages > Deploy from a branch > `/docs`.
+4. Rebuild, then publish. On Vercel, import the repository; `vercel.json` holds the settings.
 5. Submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools.
-
-`robots.txt` only takes effect at the root of a domain, so it is ignored on a `github.io/repository` address.
 
 ## Brand colors
 

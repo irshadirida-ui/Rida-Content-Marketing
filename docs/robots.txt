@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://irshadirida-ui.github.io/Rida-Content-Marketing/sitemap.xml
+Sitemap: https://rida-content-marketing.vercel.app/sitemap.xml
